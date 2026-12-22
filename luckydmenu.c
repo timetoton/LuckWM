@@ -1,4 +1,3 @@
-
 #define _POSIX_C_SOURCE 200809L
 
 #include <X11/Xlib.h>
@@ -189,12 +188,6 @@ cp_lower(uint32_t c)
 {
     if (c >= 'A' && c <= 'Z') {
         return c + 32;
-    }
-    if (c >= 0x0410 && c <= 0x042f) {
-        return c + 0x20;
-    }
-    if (c == 0x0401) {
-        return 0x0451;
     }
     if (c >= 0x00c0 && c <= 0x00de && c != 0x00d7) {
         return c + 0x20;
@@ -552,88 +545,6 @@ free_ui(Ui *u)
 }
 
 static uint32_t
-cyrillic_keysym(uint32_t ks)
-{
-    switch (ks) {
-    case 0x06a3: return 0x0451;
-    case 0x06a8: return 0x0458;
-    case 0x06a9: return 0x0459;
-    case 0x06aa: return 0x045a;
-    case 0x06af: return 0x045f;
-    case 0x06b3: return 0x0401;
-    case 0x06b8: return 0x0408;
-    case 0x06b9: return 0x0409;
-    case 0x06ba: return 0x040a;
-    case 0x06bf: return 0x040f;
-    case 0x06c0: return 0x044e;
-    case 0x06c1: return 0x0430;
-    case 0x06c2: return 0x0431;
-    case 0x06c3: return 0x0446;
-    case 0x06c4: return 0x0434;
-    case 0x06c5: return 0x0435;
-    case 0x06c6: return 0x0444;
-    case 0x06c7: return 0x0433;
-    case 0x06c8: return 0x0445;
-    case 0x06c9: return 0x0438;
-    case 0x06ca: return 0x0439;
-    case 0x06cb: return 0x043a;
-    case 0x06cc: return 0x043b;
-    case 0x06cd: return 0x043c;
-    case 0x06ce: return 0x043d;
-    case 0x06cf: return 0x043e;
-    case 0x06d0: return 0x043f;
-    case 0x06d1: return 0x044f;
-    case 0x06d2: return 0x0440;
-    case 0x06d3: return 0x0441;
-    case 0x06d4: return 0x0442;
-    case 0x06d5: return 0x0443;
-    case 0x06d6: return 0x0436;
-    case 0x06d7: return 0x0432;
-    case 0x06d8: return 0x044c;
-    case 0x06d9: return 0x044b;
-    case 0x06da: return 0x0437;
-    case 0x06db: return 0x0448;
-    case 0x06dc: return 0x044d;
-    case 0x06dd: return 0x0449;
-    case 0x06de: return 0x0447;
-    case 0x06df: return 0x044a;
-    case 0x06e0: return 0x042e;
-    case 0x06e1: return 0x0410;
-    case 0x06e2: return 0x0411;
-    case 0x06e3: return 0x0426;
-    case 0x06e4: return 0x0414;
-    case 0x06e5: return 0x0415;
-    case 0x06e6: return 0x0424;
-    case 0x06e7: return 0x0413;
-    case 0x06e8: return 0x0425;
-    case 0x06e9: return 0x0418;
-    case 0x06ea: return 0x0419;
-    case 0x06eb: return 0x041a;
-    case 0x06ec: return 0x041b;
-    case 0x06ed: return 0x041c;
-    case 0x06ee: return 0x041d;
-    case 0x06ef: return 0x041e;
-    case 0x06f0: return 0x041f;
-    case 0x06f1: return 0x042f;
-    case 0x06f2: return 0x0420;
-    case 0x06f3: return 0x0421;
-    case 0x06f4: return 0x0422;
-    case 0x06f5: return 0x0423;
-    case 0x06f6: return 0x0416;
-    case 0x06f7: return 0x0412;
-    case 0x06f8: return 0x042c;
-    case 0x06f9: return 0x042b;
-    case 0x06fa: return 0x0417;
-    case 0x06fb: return 0x0428;
-    case 0x06fc: return 0x042d;
-    case 0x06fd: return 0x0429;
-    case 0x06fe: return 0x0427;
-    case 0x06ff: return 0x042a;
-    default: return 0;
-    }
-}
-
-static uint32_t
 keysym_to_ucs4(KeySym ks)
 {
     if ((ks >= 0x20 && ks <= 0x7e) || (ks >= 0xa0 && ks <= 0xff)) {
@@ -641,9 +552,6 @@ keysym_to_ucs4(KeySym ks)
     }
     if (ks >= 0x01000000 && ks <= 0x0110ffff) {
         return (uint32_t)(ks - 0x01000000);
-    }
-    if (ks >= 0x06a3 && ks <= 0x06ff) {
-        return cyrillic_keysym((uint32_t)ks);
     }
     if (ks >= XK_KP_0 && ks <= XK_KP_9) {
         return (uint32_t)('0' + (ks - XK_KP_0));
@@ -672,51 +580,10 @@ ctrl_char_from_keysym(KeySym ks)
     if (c >= 'a' && c <= 'z') {
         return (int)c;
     }
-    if (c == 0x06b3) {
-        c = 0x06a3;
-    } else if (c >= 0x06e0 && c <= 0x06ff) {
-        c -= 0x20;
+    if (c >= 0x20 && c <= 0x7e) {
+        return (int)c;
     }
-    switch (c) {
-    case 0x06c1: return 'f';
-    case 0x06c2: return ',';
-    case 0x06c3: return 'w';
-    case 0x06c4: return 'l';
-    case 0x06c5: return 't';
-    case 0x06c6: return 'a';
-    case 0x06c7: return 'u';
-    case 0x06c8: return '[';
-    case 0x06c9: return 'b';
-    case 0x06ca: return 'q';
-    case 0x06cb: return 'r';
-    case 0x06cc: return 'k';
-    case 0x06cd: return 'v';
-    case 0x06ce: return 'y';
-    case 0x06cf: return 'j';
-    case 0x06d0: return 'g';
-    case 0x06d1: return 'z';
-    case 0x06d2: return 'h';
-    case 0x06d3: return 'c';
-    case 0x06d4: return 'n';
-    case 0x06d5: return 'e';
-    case 0x06d6: return ';';
-    case 0x06d7: return 'd';
-    case 0x06d8: return 'm';
-    case 0x06d9: return 's';
-    case 0x06da: return 'p';
-    case 0x06db: return 'i';
-    case 0x06dc: return '\'';
-    case 0x06dd: return 'o';
-    case 0x06de: return 'x';
-    case 0x06df: return ']';
-    case 0x06e0: return '.';
-    case 0x06a3: return '`';
-    default:
-        if (c >= 0x20 && c <= 0x7e) {
-            return (int)c;
-        }
-        return 0;
-    }
+    return 0;
 }
 
 static unsigned long
@@ -1349,40 +1216,6 @@ handle_keypress(Menu *m, XKeyEvent *kev, char **choice_out)
     return 0;
 }
 
-static int
-handle_buttonpress(Menu *m, XButtonEvent *be, char **choice_out)
-{
-    Ui *u = m->ui;
-    int rows = ui_rows_shown(u);
-    int list_y0 = FRAME + m->input_h + m->sep_h;
-
-    if (be->button == Button1) {
-        if (be->y >= list_y0) {
-            int r = (be->y - list_y0) / m->row_h;
-
-            if (r >= 0 && r < rows) {
-                int idx = u->top + r;
-
-                if (idx >= 0 && idx < u->nfiltered) {
-                    u->selected = idx;
-                    if (choose_current(u, choice_out)) {
-                        return 1;
-                    }
-                }
-            }
-        }
-        return 0;
-    }
-    if (be->button == Button4) {
-        move_sel(u, -3);
-        menu_draw(m);
-    } else if (be->button == Button5) {
-        move_sel(u, 3);
-        menu_draw(m);
-    }
-    return 0;
-}
-
 static void
 menu_loop(Menu *m, char **choice_out)
 {
@@ -1401,11 +1234,6 @@ menu_loop(Menu *m, char **choice_out)
             break;
         case KeyPress:
             if (handle_keypress(m, &ev.xkey, choice_out)) {
-                return;
-            }
-            break;
-        case ButtonPress:
-            if (handle_buttonpress(m, &ev.xbutton, choice_out)) {
                 return;
             }
             break;
@@ -1762,7 +1590,7 @@ main(int argc, char **argv)
         swa.override_redirect = True;
         swa.background_pixel = m.col.bg;
         swa.border_pixel = 0;
-        swa.event_mask = ExposureMask | KeyPressMask | ButtonPressMask
+        swa.event_mask = ExposureMask | KeyPressMask
             | StructureNotifyMask;
         m.win = XCreateWindow(dpy, root, x, y, (unsigned int)m.w,
                               (unsigned int)m.h, 0, CopyFromParent,
