@@ -12,25 +12,32 @@ static const int gaps_out = 8;
 static const int gaps_in = 8;
 
 /* Bar: height = 0 disables it */
+
 static const BarConfig bar = {
     .height          = 22,
     .font            = "6x13",
+    .padding         = 10,          
+    .gap             = 12,          
     .bottom          = 0,
-    .pixel_size      = 2,
+    .pixel_size      = 2,           
     .show_workspaces = 1,
     .show_title      = 1,
+    .show_layout     = 1,
     .show_clock      = 1,
     .clock_format    = "%H:%M",
     .fg              = "#93a1a1",
     .bg              = "#002b36",
+    .border_fg       = "#586e75",
     .active_fg       = "#002b36",
     .active_bg       = "#38aecf",
+    .occupied_fg     = "#eee8d5",
     .title_fg        = "#93a1a1",
+    .layout_fg       = "#b58900",
     .clock_fg        = "#93a1a1",
 };
 
 /* Workspaces */
-static const char *workspace_names[] = { "1", "2", "3", "4", "5" };
+static const char *workspace_names[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10" };
 
 #define RESIZE_STEP 0.05f
 
@@ -57,11 +64,21 @@ static const Key keys[] = {
     { MODKEY,             XK_3,      viewworkspace,      { .i = 2 } },
     { MODKEY,             XK_4,      viewworkspace,      { .i = 3 } },
     { MODKEY,             XK_5,      viewworkspace,      { .i = 4 } },
+    { MODKEY,             XK_6,      viewworkspace,      { .i = 5 } },
+    { MODKEY,             XK_7,      viewworkspace,      { .i = 6 } },
+    { MODKEY,             XK_8,      viewworkspace,      { .i = 7 } },
+    { MODKEY,             XK_9,      viewworkspace,      { .i = 8 } },
+    { MODKEY,             XK_0,      viewworkspace,      { .i = 9 } },
     { MODKEY | ShiftMask, XK_1,      sendtoworkspace,    { .i = 0 } },
     { MODKEY | ShiftMask, XK_2,      sendtoworkspace,    { .i = 1 } },
     { MODKEY | ShiftMask, XK_3,      sendtoworkspace,    { .i = 2 } },
     { MODKEY | ShiftMask, XK_4,      sendtoworkspace,    { .i = 3 } },
     { MODKEY | ShiftMask, XK_5,      sendtoworkspace,    { .i = 4 } },
+    { MODKEY | ShiftMask, XK_6,      sendtoworkspace,    { .i = 5 } },
+    { MODKEY | ShiftMask, XK_7,      sendtoworkspace,    { .i = 6 } },
+    { MODKEY | ShiftMask, XK_8,      sendtoworkspace,    { .i = 7 } },
+    { MODKEY | ShiftMask, XK_9,      sendtoworkspace,    { .i = 8 } },
+    { MODKEY | ShiftMask, XK_0,      sendtoworkspace,    { .i = 9 } },
     { MODKEY,             XK_q,      killclient,         { 0 } },
     { MODKEY | ShiftMask, XK_q,      forcekill,          { 0 } },
     { MODKEY | ShiftMask, XK_e,      quit,               { 0 } },
