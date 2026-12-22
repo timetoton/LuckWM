@@ -236,7 +236,14 @@ spawn(const Arg *arg);
 void
 togglefullscreen(const Arg *arg);
 
-void forcekill(const Arg *arg);
+void 
+forcekill(const Arg *arg);
+
+void 
+astart(const char *command);
+
+void 
+launch_astart();
 
 void
 quit(const Arg *arg);
@@ -319,7 +326,7 @@ main(void)
     initbar();
     updatenumlockmask();
     grabkeys(Displ);
-
+    if (LENGTH(astart_command) > 0) { launch_astart(); }
     XLoop(Displ);
 }
 
@@ -2131,6 +2138,43 @@ forcekill(const Arg* arg)
     if (c == NULL) { return; }
     XKillClient(Displ, c->win);
     XFlush(Displ);
+}
+
+void 
+astart(const char* command)
+{
+    if (command == NULL || command[0] == '\0') { return; }
+    if (fork() == 0)
+    {
+        sigset_t set;
+        char path[PATH_MAX];
+        char *argv[] = { (char *)command, NULL };
+        if (Displ) { close(ConnectionNumber(Displ)); }
+        setsid();
+        sigemptyset(&set);
+        sigprocmask(SIG_SETMASK, &set, NULL);
+        execvp(command, argv);
+        if (strchr(command, '/') == NULL) {
+            if (snprintf(path, sizeof(path), "/usr/local/bin/%s", command) < (int)sizeof(path)) {
+                execv(path, argv);
+            }
+            if (snprintf(path, sizeof(path), "/bin/%s", command) < (int)sizeof(path)) {
+                execv(path, argv);
+            }
+        }
+
+        fprintf(stderr, "LuckyWM: autostart %s failed\n", command);
+        _exit(1);
+    }
+}
+
+void 
+launch_astart()
+{
+    for (size_t idx = 0; idx < LENGTH(astart_command); idx++)
+    {
+        astart(astart_command[idx]);
+    }
 }
 
 void

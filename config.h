@@ -44,6 +44,11 @@ static const char *workspace_names[] = { "1", "2", "3", "4", "5", "6", "7", "8",
 /* Commands */
 static const char *termcmd[]  = { "ct", NULL };
 static const char *dmenucmd[] = { "luckydrun", NULL };
+static const char * const astart_command[] = {
+    /* "firefox" */
+    /* pipewire */
+    /* something */
+};
 
 /* Keys */
 static const Key keys[] = {
